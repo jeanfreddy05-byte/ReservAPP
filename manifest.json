@@ -1,0 +1,19 @@
+{
+  "name": "ReservAPP - Sistema de Reservas",
+  "short_name": "ReservAPP",
+  "description": "Sistema web de reservas para restaurante - MVP Grupo 7",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f1eb",
+  "theme_color": "#1a3c34",
+  "orientation": "portrait-primary",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

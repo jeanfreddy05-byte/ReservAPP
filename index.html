@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ReservAPP - Sistema de reservas para restaurante">
+  <meta name="theme-color" content="#1a3c34">
+  <title>ReservAPP | Sistema de Reservas</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Vista: Autenticación -->
+  <section id="view-auth" class="view view-active">
+    <div class="auth-layout">
+      <aside class="auth-brand">
+        <div class="brand-content">
+          <span class="logo-mark" aria-hidden="true">🍽</span>
+          <h1>ReservAPP</h1>
+          <p>Sistema de reservas para restaurante</p>
+          <ul class="brand-features">
+            <li>Disponibilidad en tiempo real</li>
+            <li>Reserva y cancelación en línea</li>
+            <li>Panel administrativo integrado</li>
+          </ul>
+        </div>
+      </aside>
+      <main class="auth-forms">
+        <div id="panel-login" class="auth-panel auth-panel-active">
+          <h2>Iniciar sesión</h2>
+          <p class="subtitle">Accede con tu cuenta de cliente o administrador</p>
+          <form id="form-login" novalidate>
+            <div class="field">
+              <label for="login-email">Correo electrónico</label>
+              <input type="email" id="login-email" name="email" autocomplete="email" required placeholder="tu@email.com">
+            </div>
+            <div class="field">
+              <label for="login-password">Contraseña</label>
+              <input type="password" id="login-password" name="password" autocomplete="current-password" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Iniciar sesión</button>
+          </form>
+          <p class="auth-switch">¿No tienes cuenta? <button type="button" class="link-btn" data-show="register">Registrarse</button></p>
+          <details class="demo-credentials">
+            <summary>Cuentas de demostración</summary>
+            <p><strong>Admin:</strong> admin@reservapp.com / admin123</p>
+            <p><strong>Cliente:</strong> cliente@demo.com / cliente123</p>
+          </details>
+        </div>
+
+        <div id="panel-register" class="auth-panel">
+          <h2>Crear cuenta</h2>
+          <p class="subtitle">Regístrate como cliente. Los administradores los crea el sistema.</p>
+          <form id="form-register" novalidate>
+            <div class="field">
+              <label for="reg-name">Nombre completo</label>
+              <input type="text" id="reg-name" name="name" required minlength="3" placeholder="Juan Pérez">
+            </div>
+            <div class="field">
+              <label for="reg-email">Correo electrónico</label>
+              <input type="email" id="reg-email" name="email" required placeholder="tu@email.com">
+            </div>
+            <div class="field">
+              <label for="reg-password">Contraseña</label>
+              <input type="password" id="reg-password" name="password" required minlength="6" placeholder="Mínimo 6 caracteres">
+            </div>
+            <div class="field">
+              <label for="reg-password2">Confirmar contraseña</label>
+              <input type="password" id="reg-password2" name="password2" required minlength="6" placeholder="Repite la contraseña">
+            </div>
+            <input type="hidden" name="role" value="cliente">
+            <button type="submit" class="btn btn-primary btn-block">Registrarse</button>
+          </form>
+          <p class="auth-switch">¿Ya tienes cuenta? <button type="button" class="link-btn" data-show="login">Iniciar sesión</button></p>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- Vista: Cliente -->
+  <section id="view-client" class="view">
+    <header class="app-header">
+      <div class="header-brand">
+        <span class="logo-mark sm">🍽</span>
+        <span>ReservAPP</span>
+      </div>
+      <nav class="header-nav">
+        <button type="button" class="nav-btn nav-btn-active" data-tab="reservar">Nueva reserva</button>
+        <button type="button" class="nav-btn" data-tab="historial">Mis reservas</button>
+        <button type="button" class="nav-btn" data-tab="notificaciones">
+          Notificaciones
+          <span id="notif-badge-client" class="badge hidden">0</span>
+        </button>
+      </nav>
+      <div class="header-user">
+        <span id="client-user-name"></span>
+        <button type="button" id="btn-logout-client" class="btn btn-ghost btn-sm">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <div id="tab-reservar" class="tab-panel tab-active">
+        <div class="page-header">
+          <h2>Buscar disponibilidad</h2>
+          <p>Selecciona fecha, hora y cantidad de personas para ver mesas disponibles.</p>
+        </div>
+        <form id="form-search" class="card search-card">
+          <div class="form-grid">
+            <div class="field">
+              <label for="search-date">Fecha</label>
+              <input type="date" id="search-date" name="date" required>
+            </div>
+            <div class="field">
+              <label for="search-time">Hora</label>
+              <input type="time" id="search-time" name="time" required value="19:00">
+            </div>
+            <div class="field">
+              <label for="search-guests">Personas</label>
+              <select id="search-guests" name="guests" required>
+                <option value="2">2 personas</option>
+                <option value="4" selected>4 personas</option>
+                <option value="6">6 personas</option>
+                <option value="8">8 personas</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Buscar disponibilidad</button>
+        </form>
+
+        <div id="availability-results" class="results-section hidden">
+          <h3>Mesas disponibles</h3>
+          <div id="tables-grid" class="tables-grid"></div>
+        </div>
+
+        <div id="booking-modal" class="modal hidden" role="dialog" aria-labelledby="booking-title" aria-modal="true">
+          <div class="modal-backdrop" data-close-modal></div>
+          <div class="modal-content card">
+            <h3 id="booking-title">Confirmar reserva</h3>
+            <div id="booking-summary"></div>
+            <form id="form-booking">
+              <div class="field">
+                <label for="booking-notes">Notas (opcional)</label>
+                <textarea id="booking-notes" rows="2" placeholder="Alergias, celebración, etc."></textarea>
+              </div>
+              <label class="checkbox-label">
+                <input type="checkbox" id="booking-quick-pay">
+                Realizar pago rápido simulado (sin pasarela externa)
+              </label>
+              <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button>
+                <button type="submit" class="btn btn-primary">Confirmar reserva</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-historial" class="tab-panel">
+        <div class="page-header">
+          <h2>Mis reservas</h2>
+          <p>Historial de reservas activas y pasadas.</p>
+        </div>
+        <div id="client-reservations-list" class="reservations-list"></div>
+      </div>
+
+      <div id="tab-notificaciones" class="tab-panel">
+        <div class="page-header">
+          <h2>Notificaciones</h2>
+          <p>Avisos del sistema sobre tus reservas.</p>
+        </div>
+        <div id="client-notifications" class="notifications-list"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- Vista: Administrador -->
+  <section id="view-admin" class="view">
+    <header class="app-header admin-header">
+      <div class="header-brand">
+        <span class="logo-mark sm">🍽</span>
+        <span>ReservAPP <em class="admin-tag">Admin</em></span>
+      </div>
+      <nav class="header-nav">
+        <button type="button" class="nav-btn nav-btn-active" data-admin-tab="hoy">Reservas del día</button>
+        <button type="button" class="nav-btn" data-admin-tab="todas">Todas las reservas</button>
+        <button type="button" class="nav-btn" data-admin-tab="notificaciones">
+          Notificaciones
+          <span id="notif-badge-admin" class="badge hidden">0</span>
+        </button>
+      </nav>
+      <div class="header-user">
+        <span id="admin-user-name"></span>
+        <button type="button" id="btn-logout-admin" class="btn btn-ghost btn-sm">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <div id="admin-tab-hoy" class="tab-panel tab-active">
+        <div class="page-header">
+          <h2>Reservas del día</h2>
+          <p id="admin-today-label"></p>
+        </div>
+        <div class="filters card">
+          <div class="form-grid">
+            <div class="field">
+              <label for="filter-status">Estado</label>
+              <select id="filter-status">
+                <option value="">Todos los estados</option>
+                <option value="activa">Activa</option>
+                <option value="confirmada">Confirmada</option>
+                <option value="completada">Completada</option>
+                <option value="cancelada">Cancelada</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filter-client">Cliente</label>
+              <input type="text" id="filter-client" placeholder="Buscar por nombre...">
+            </div>
+          </div>
+        </div>
+        <div id="admin-today-list" class="reservations-list admin-list"></div>
+      </div>
+
+      <div id="admin-tab-todas" class="tab-panel">
+        <div class="page-header">
+          <h2>Gestión de reservas</h2>
+          <p>Consulta y actualiza el estado de todas las reservas.</p>
+        </div>
+        <div id="admin-all-list" class="reservations-list admin-list"></div>
+      </div>
+
+      <div id="admin-tab-notificaciones" class="tab-panel">
+        <div class="page-header">
+          <h2>Notificaciones del sistema</h2>
+        </div>
+        <div id="admin-notifications" class="notifications-list"></div>
+      </div>
+    </main>
+  </section>
+
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/reservations.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
